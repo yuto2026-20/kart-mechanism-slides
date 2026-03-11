@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ソリッドアクスルの問題点：左右直結の呪縛</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Split Screen Divider */
+        .split-divider {
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            bottom: 10%;
+            width: 2px;
+            background: #334155;
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+        .split-divider::before {
+            content: 'VS';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-family: 'Teko', sans-serif;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+        }
+        .badge-ideal {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+        .badge-reality {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        /* Card Styles */
+        .analysis-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-5 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-30">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-slate-700 text-white rounded uppercase tracking-wider">Analysis</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Problem Identification</span>
+</div>
+<h1 class="text-3xl font-black tracking-tight text-white">
+                    ソリッドアクスルの問題点：<span class="text-red-500">左右直結の呪縛</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">04</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 relative flex overflow-hidden">
+<!-- Center Divider -->
+<div class="split-divider"></div>
+<!-- Left Side: Ideal Scenario -->
+<div class="flex-1 p-8 pr-12 flex flex-col relative border-r border-slate-800/50 bg-slate-900/20">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="status-badge badge-ideal mb-2">
+<i class="fa-solid fa-check"></i> Ideal State
+                        </div>
+<h2 class="text-xl font-bold text-blue-400">デフあり（自動車）</h2>
+</div>
+</div>
+<!-- Diagram Container -->
+<div class="relative flex-1 rounded-lg border border-slate-700/50 bg-slate-900/50 overflow-hidden mb-4 group">
+<div class="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<!-- Image Placehoder / Actual Image -->
+<div class="w-full h-full flex items-center justify-center overflow-hidden">
+<img alt="Ideal Turning Diagram" class="w-[200%] max-w-none object-cover object-left h-full opacity-90" src="./banana/Create_a_split-screen_comparison_diagram_for_a_tec-1764342404176.png" style="transform: translateX(0%);"/>
+</div>
+<!-- Overlay Info -->
+<div class="absolute bottom-3 left-3 right-3 flex justify-between text-xs font-mono text-blue-300">
+<span class="bg-slate-900/80 px-2 py-1 rounded border border-blue-500/30">Outer: Fast (ω↑)</span>
+<span class="bg-slate-900/80 px-2 py-1 rounded border border-blue-500/30">Inner: Slow (ω↓)</span>
+</div>
+</div>
+<!-- Analysis Content -->
+<div class="analysis-card border-l-4 border-blue-500">
+<h3 class="font-bold text-blue-200 mb-2 text-sm flex items-center gap-2">
+<i class="fa-solid fa-layer-group text-blue-500"></i>
+                        内輪差の許容
+                    </h3>
+<p class="text-slate-400 text-sm leading-relaxed">
+                        外側タイヤが速く、内側が遅く回ることで、抵抗なくスムーズに旋回できる。
+                        <span class="block mt-1 text-blue-400 font-medium">→ 自然なコーナリング</span>
+</p>
+</div>
+</div>
+<!-- Right Side: Reality Scenario -->
+<div class="flex-1 p-8 pl-12 flex flex-col relative bg-slate-950/40">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="status-badge badge-reality mb-2">
+<i class="fa-solid fa-xmark"></i> Reality (Kart)
+                        </div>
+<h2 class="text-xl font-bold text-red-400">直結（ソリッドアクスル）</h2>
+</div>
+</div>
+<!-- Diagram Container -->
+<div class="relative flex-1 rounded-lg border border-slate-700/50 bg-slate-900/50 overflow-hidden mb-4 group">
+<div class="absolute inset-0 bg-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<!-- Image Placehoder / Actual Image -->
+<div class="w-full h-full flex items-center justify-center overflow-hidden">
+<!-- Showing right half of the generated comparison image -->
+<img alt="Reality Turning Diagram" class="w-[200%] max-w-none object-cover object-right h-full opacity-90" src="./banana/Create_a_split-screen_comparison_diagram_for_a_tec-1764342404176.png" style="transform: translateX(0%);"/>
+</div>
+<!-- Overlay Info -->
+<div class="absolute bottom-3 left-3 right-3 flex justify-center text-xs font-mono text-red-300">
+<span class="bg-slate-900/80 px-3 py-1 rounded border border-red-500/30 flex items-center gap-2">
+<i class="fa-solid fa-link"></i> ω_left = ω_right
+                        </span>
+</div>
+</div>
+<!-- Analysis Content -->
+<div class="analysis-card border-l-4 border-red-500">
+<h3 class="font-bold text-red-200 mb-2 text-sm flex items-center gap-2">
+<i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                        物理的な矛盾と抵抗
+                    </h3>
+<ul class="text-slate-400 text-sm leading-relaxed space-y-1 list-disc list-inside marker:text-red-500">
+<li><p class="inline">内輪が路面を引きずる（ブレーキ現象）</p></li>
+<li><p class="inline">真っ直ぐ進もうとする力が支配的</p></li>
+<li><p class="inline"><span class="text-red-400 font-bold">プッシングアンダー</span>の発生源</p></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-3 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500 z-30">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Side-by-Side Comparison</span>
+</div>
+<div>2025-11-28</div>
+</footer>
+</div>
+</body>
+</html>

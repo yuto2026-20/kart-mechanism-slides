@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>失敗パターン：早いターンイン</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Split Screen Divider */
+        .split-divider {
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            bottom: 10%;
+            width: 2px;
+            background: #334155;
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+        .split-divider::before {
+            content: 'NG';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0f172a;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-family: 'Teko', sans-serif;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+        }
+        .badge-visual {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+        }
+        .badge-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        /* Card Styles */
+        .analysis-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .step-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #64748b;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-5 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-30">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-red-900/50 text-red-400 border border-red-500/30 rounded uppercase tracking-wider">Anti-Pattern</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Mistake Analysis</span>
+</div>
+<h1 class="text-3xl font-black tracking-tight text-white">
+                    失敗パターン：<span class="text-red-500">早いターンイン</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">11</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 relative flex overflow-hidden">
+<!-- Center Divider -->
+<div class="split-divider"></div>
+<!-- Left Side: Visual Observation -->
+<div class="flex-1 p-8 pr-12 flex flex-col relative border-r border-slate-800/50 bg-slate-900/20">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="status-badge badge-visual mb-2">
+<i class="fa-solid fa-eye"></i> Visual Observation
+                        </div>
+<h2 class="text-xl font-bold text-slate-200">走行ラインと挙動</h2>
+</div>
+</div>
+<!-- Diagram Container -->
+<div class="relative flex-1 rounded-lg border border-red-900/50 bg-slate-900/50 overflow-hidden mb-4 group shadow-lg shadow-red-900/10">
+<!-- Image -->
+<div class="w-full h-full flex items-center justify-center overflow-hidden relative">
+<img alt="Early Turn-in Failure Pattern" class="w-full h-full object-cover opacity-90" src="./banana/1_Overlay_a_track_corner_layout_diagram_with_key_-1764342464101.png"/>
+<!-- Warning Overlay -->
+<div class="absolute top-4 right-4">
+<i class="fa-solid fa-triangle-exclamation text-5xl text-red-500 drop-shadow-lg animate-pulse"></i>
+</div>
+</div>
+<!-- Overlay Info -->
+<div class="absolute bottom-3 left-3 right-3 flex justify-between text-xs font-mono text-red-200">
+<span class="bg-slate-900/80 px-2 py-1 rounded border border-red-500/30 backdrop-blur-sm">
+<i class="fa-solid fa-gauge-high mr-1"></i> Deceleration: POOR
+                        </span>
+<span class="bg-slate-900/80 px-2 py-1 rounded border border-red-500/30 backdrop-blur-sm">
+<i class="fa-solid fa-road mr-1"></i> Line: WIDE
+                        </span>
+</div>
+</div>
+</div>
+<!-- Right Side: Mechanism Analysis -->
+<div class="flex-1 p-8 pl-12 flex flex-col relative bg-slate-950/40">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-2">
+<div>
+<div class="status-badge badge-warning mb-2">
+<i class="fa-solid fa-magnifying-glass-chart"></i> Mechanism Analysis
+                        </div>
+<h2 class="text-xl font-bold text-red-400">なぜ曲がらないのか？</h2>
+</div>
+</div>
+<!-- Analysis Content Stack -->
+<div class="flex flex-col gap-3 mt-2">
+<!-- Step 1: Cause -->
+<div class="analysis-card border-l-4 border-yellow-500 py-3">
+<h3 class="font-bold text-yellow-200 mb-1 text-sm flex items-center gap-2">
+<i class="fa-solid fa-1 text-yellow-500"></i>
+                            操作の問題：エネルギー不足
+                        </h3>
+<p class="text-slate-400 text-sm">
+                            ブレーキを残せておらず<span class="text-white font-bold">前荷重が不足</span>。さらに舵角が小さいため、ジャッキングを起こす力が弱い。
+                        </p>
+</div>
+<!-- Arrow -->
+<div class="step-arrow">
+<i class="fa-solid fa-arrow-down text-slate-600"></i>
+</div>
+<!-- Step 2: Phenomenon -->
+<div class="analysis-card border-l-4 border-orange-500 py-3">
+<h3 class="font-bold text-orange-200 mb-1 text-sm flex items-center gap-2">
+<i class="fa-solid fa-2 text-orange-500"></i>
+                            現象：内輪の接地
+                        </h3>
+<p class="text-slate-400 text-sm">
+                            フレームがねじれず、<span class="text-white font-bold">内側後輪が接地し続ける</span>。ソリッドアクスルの直結効果で強い直進力が発生。
+                        </p>
+</div>
+<!-- Arrow -->
+<div class="step-arrow">
+<i class="fa-solid fa-arrow-down text-slate-600"></i>
+</div>
+<!-- Step 3: Result -->
+<div class="analysis-card border-l-4 border-red-500 py-3">
+<h3 class="font-bold text-red-200 mb-1 text-sm flex items-center gap-2">
+<i class="fa-solid fa-3 text-red-500"></i>
+                            結果：プッシングアンダー
+                        </h3>
+<p class="text-slate-400 text-sm">
+                            車体が外へ流れる。焦ってハンドルを切り足すと、さらに抵抗が増えて<span class="text-red-400 font-bold">失速</span>する悪循環に陥る。
+                        </p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-3 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500 z-30">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Common Mistakes Analysis</span>
+</div>
+<div>2025-11-29</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>自動車の解決策：デファレンシャル・ギア</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #020617; /* slate-950 */
+        color: white;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* 画面全体コンテナ */
+    .slide-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-image: 
+            linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+        background-size: 4vh 4vh;
+        box-sizing: border-box;
+    }
+
+    /* ヘッダー */
+    .header {
+        flex-shrink: 0;
+        padding: 3vh 4vw 1vh;
+        border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(8px);
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+    }
+    .badge {
+        font-size: 1.4vh;
+        padding: 0.4vh 0.8vw;
+        background-color: #dc2626; /* red-600 */
+        border-radius: 4px;
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 0.05em;
+    }
+    .page-title {
+        font-size: 4vh;
+        font-weight: 900;
+        margin-top: 0.5vh;
+        line-height: 1.1;
+    }
+    .page-number {
+        font-family: 'Teko', sans-serif;
+        font-size: 5vh;
+        line-height: 1;
+        color: #334155; /* slate-700 */
+        font-weight: bold;
+    }
+
+    /* メインレイアウト */
+    .content-wrapper {
+        flex: 1;
+        display: flex;
+        padding: 2vh 4vw 4vh;
+        gap: 3vw;
+        overflow: hidden;
+        position: relative;
+        z-index: 10;
+    }
+
+    /* 左カラム：図解エリア */
+    .diagram-column {
+        flex: 3; /* 3:2 の比率で画像を大きく */
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.4);
+        overflow: hidden;
+    }
+    .diagram-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(0.9);
+        mix-blend-mode: lighten;
+    }
+
+    /* オーバーレイラベル */
+    .label-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .label-box {
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        padding: 0.6vh 1vw;
+        border-radius: 4px;
+        font-size: 1.6vh;
+        font-family: monospace;
+        color: #93c5fd; /* blue-300 */
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        white-space: nowrap;
+    }
+    .label-line {
+        position: absolute;
+        background-color: rgba(59, 130, 246, 0.5);
+    }
+
+    /* 右カラム：テキストエリア */
+    .text-column {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3vh; /* カード間隔 */
+    }
+
+    /* ガラスカードスタイル */
+    .glass-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 12px;
+        padding: 3vh 2vw; /* 余白ゆったり */
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+    .border-l-blue { border-left: 6px solid #3b82f6; }
+    .border-l-red { border-left: 6px solid #ef4444; }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1vw;
+        margin-bottom: 1.5vh;
+        font-size: 2.6vh; /* 見出し大きく */
+        font-weight: 700;
+    }
+    .text-blue-glow { color: #60a5fa; text-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+    .text-red-glow { color: #f87171; text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+    .card-text {
+        font-size: 2.1vh; /* 本文大きく */
+        line-height: 1.6;
+        color: #cbd5e1; /* slate-300 */
+    }
+    .highlight-blue { border-bottom: 2px solid rgba(59, 130, 246, 0.5); color: white; font-weight: bold; }
+    .highlight-red { border-bottom: 2px solid rgba(239, 68, 68, 0.5); color: white; font-weight: bold; }
+
+    /* まとめボックス */
+    .summary-box {
+        display: flex;
+        align-items: center;
+        gap: 1.5vw;
+        padding: 2vh 1.5vw;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 8px;
+        margin-top: 1vh;
+    }
+    .summary-icon {
+        width: 6vh;
+        height: 6vh;
+        background: #1e293b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5vh;
+        color: #94a3b8;
+        flex-shrink: 0;
+    }
+    .summary-text {
+        font-size: 1.8vh;
+        color: #e2e8f0;
+        font-weight: 500;
+    }
+
+    /* フッター */
+    .footer {
+        flex-shrink: 0;
+        padding: 0 4vw;
+        height: 5vh;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(30, 41, 59, 0.8);
+        background: rgba(15, 23, 42, 0.9);
+        font-size: 1.6vh;
+        color: #64748b;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="absolute top-0 right-0 w-[40vw] h-[40vw] bg-blue-900/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-[30vw] h-[30vw] bg-red-900/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <header class="header">
+        <div class="flex flex-col">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="badge">Mechanism</span>
+                <span class="text-slate-400 text-[1.4vh] uppercase tracking-widest font-teko">Automotive Engineering Vol.1</span>
+            </div>
+            <h1 class="page-title">
+                自動車の解決策：<span class="text-blue-500">デファレンシャル・ギア</span>
+            </h1>
+        </div>
+        <div class="text-right">
+            <div class="page-number">01</div>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        <div class="diagram-column group">
+            <img alt="Differential Gear Mechanism" class="diagram-image transition-transform duration-700 group-hover:scale-100" src="./banana/Create_a_clean_technical_cutaway_diagram_of_an_aut-1764342365944.png"/>
+            
+            <div class="label-container">
+                <div class="absolute top-[20%] right-[20%] flex items-center gap-2">
+                    <div class="w-[4vw] h-[1px] bg-blue-500/50 rotate-45 origin-right translate-y-2"></div>
+                    <div class="label-box border-blue-500/30 text-blue-300">Ring Gear</div>
+                </div>
+                <div class="absolute bottom-[30%] left-[20%] flex items-center gap-2">
+                    <div class="label-box border-red-500/30 text-red-300">Pinion Gear</div>
+                    <div class="w-[4vw] h-[1px] bg-red-500/50 -rotate-12 origin-left"></div>
+                </div>
+                <div class="absolute top-[50%] left-[10%] flex items-center flex-row-reverse gap-2">
+                    <div class="w-[3vw] h-[1px] bg-slate-400/50"></div>
+                    <div class="label-box border-slate-500/30 text-slate-300">Axle Output</div>
+                </div>
+                <div class="absolute bottom-[15%] right-[35%] flex flex-col items-center">
+                    <div class="w-[1px] h-[3vh] bg-slate-400/50 mb-1"></div>
+                    <div class="label-box border-slate-500/30 text-slate-300">Diff Case</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-column">
+            <div class="glass-card border-l-blue">
+                <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blue-500/50"></div>
+                <h3 class="card-header text-blue-glow">
+                    <i class="fa-solid fa-arrows-split-up-and-left"></i> 役割 (Role)
+                </h3>
+                <p class="card-text">
+                    エンジンの駆動力を左右のタイヤへ分配しつつ、コーナリング時に発生する<span class="highlight-blue">左右の回転差（内輪差）を機械的に吸収・許容</span>する装置。
+                </p>
+            </div>
+
+            <div class="glass-card border-l-red">
+                <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-red-500/50"></div>
+                <h3 class="card-header text-red-glow">
+                    <i class="fa-solid fa-car-side"></i> 効果 (Effect)
+                </h3>
+                <p class="card-text">
+                    路面抵抗の差に応じて「外側のタイヤを速く、内側を遅く」自動で調整。<br>
+                    これにより、自動車は4つのタイヤ全てを路面に接地させたまま、<span class="highlight-red">スムーズに“転がって”曲がる</span>ことができる。
+                </p>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-icon">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <div>
+                    <p class="text-[1.4vh] text-slate-500 font-teko tracking-wider uppercase mb-1">MECHANISM SUMMARY</p>
+                    <p class="summary-text">プラネタリーギアが差動を実現し、タイヤのスリップ（抵抗）を防ぐ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="flex items-center gap-4">
+            <span class="font-teko text-[1.8vh] tracking-wider">GENSPARK RACING LAB</span>
+            <span class="w-px h-[2vh] bg-slate-700"></span>
+            <span>Differential Mechanism Analysis</span>
+        </div>
+        <div>2025-11-29</div>
+    </footer>
+</div>
+</body>
+</html>

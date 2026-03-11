@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>旋回の物理的課題 - レーシングカートの旋回メカニズム完全解説</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #050f19;
+        /* スクロールバーを完全に消去してフルスクリーン化 */
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+    .slide-container {
+        /* 画面領域を最大限利用 */
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-color: #0a1929;
+        box-sizing: border-box;
+    }
+    /* 背景パターン */
+    .grid-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="100%" height="100%" fill="none"/><path d="M0,0 L40,0 M0,10 L40,10 M0,20 L40,20 M0,30 L40,30 M0,40 L40,40 M0,0 L0,40 M10,0 L10,40 M20,0 L20,40 M30,0 L30,40 M40,0 L40,40" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+        z-index: 0;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .accent-shape {
+        position: absolute;
+        top: -10vh;
+        right: -10vh;
+        width: 50vh;
+        height: 50vh;
+        background-color: rgba(59, 130, 246, 0.03);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    /* ヘッダーエリア */
+    .header {
+        position: relative;
+        z-index: 10;
+        padding: 3vh 4vw 1vh;
+        flex-shrink: 0;
+    }
+    .page-title {
+        color: white;
+        font-size: 4vh;
+        font-weight: 900;
+        margin: 0;
+        line-height: 1.2;
+        text-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    }
+    .page-subtitle {
+        color: #60a5fa;
+        font-size: 2.2vh; /* 少し大きく */
+        font-weight: 700;
+        margin-top: 0.8vh;
+    }
+
+    /* メインコンテンツエリア */
+    .content-wrapper {
+        display: flex;
+        flex: 1;
+        gap: 4vw; /* カラム間の隙間も少し広く */
+        padding: 1vh 4vw 3vh;
+        position: relative;
+        z-index: 10;
+        overflow: hidden;
+        align-items: center; 
+    }
+
+    /* 左カラム：テキストコンテンツ */
+    .text-column {
+        /* ▼変更: 幅を少し広げて文字が収まりやすく */
+        flex: 0 0 42%; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        /* ▼変更: カード間の間隔を大きく広げる */
+        gap: 3.5vh; 
+        height: 100%;
+    }
+
+    /* 解説カード */
+    .explanation-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(59, 130, 246, 0.1);
+        border-left: 6px solid #3b82f6; /* ラインも少し太く */
+        border-radius: 8px;
+        padding: 2.2vh 1.8vw; /* パディングを増やす */
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 1vw;
+        color: #60a5fa;
+        font-weight: 700;
+        /* ▼変更: フォントサイズ拡大 */
+        font-size: 2.6vh; 
+        margin-bottom: 1vh;
+    }
+    .card-text {
+        /* ▼変更: フォントサイズ拡大 */
+        font-size: 2.1vh; 
+        line-height: 1.5;
+        color: #e2e8f0;
+    }
+
+    /* サマリーボックス */
+    .summary-box {
+        background-color: rgba(15, 23, 42, 0.8);
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 2.2vh 1.8vw;
+        /* ▼変更: フォントサイズ拡大 */
+        font-size: 2.0vh; 
+        line-height: 1.5;
+        color: #fff;
+        margin-top: 1.5vh;
+    }
+
+    /* 右カラム：ビジュアル図解 */
+    .visual-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        position: relative;
+    }
+    .diagram-container {
+        width: 100%;
+        height: 100%;
+        max-height: 80vh; /* 図も少し大きく表示できるように */
+        background: #020617;
+        border: 2px solid #1e293b;
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .diagram-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .diagram-overlay {
+        position: absolute;
+        bottom: 2vh;
+        right: 1vw;
+        background: rgba(15, 23, 42, 0.9);
+        padding: 1vh 1vw;
+        border-radius: 8px;
+        border: 1px solid #3b82f6;
+        display: flex;
+        align-items: center;
+        gap: 1vw;
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5vw;
+        font-size: 1.6vh; /* 凡例の文字も大きく */
+        color: #fff;
+    }
+    .dot {
+        width: 1.2vh;
+        height: 1.2vh;
+        border-radius: 50%;
+    }
+
+    /* フッター */
+    .footer {
+        height: 5vh;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+        padding: 0 4vw;
+        color: #64748b;
+        font-size: 1.8vh; /* フッター文字も大きく */
+        flex-shrink: 0;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="bg-grid"></div>
+<div class="accent-shape"></div>
+<div class="header">
+<h1 class="page-title">旋回の物理的課題</h1>
+<p class="page-subtitle">曲がる際に生じる外輪と内輪の走行距離の違い</p>
+</div>
+<div class="content-wrapper">
+<div class="text-column">
+<div class="explanation-card">
+<div class="card-title">
+<i class="fas fa-info-circle"></i>
+<span>内輪差の物理</span>
+</div>
+<div class="card-text">
+                車両が旋回する際、外側の車輪は内側の車輪より<strong class="text-white">長い距離</strong>を走行する必要があります。
+            </div>
+</div>
+<div class="explanation-card">
+<div class="card-title">
+<i class="fas fa-ruler"></i>
+<span>円運動の特性</span>
+</div>
+<div class="card-text">
+                同心円上では、半径が大きいほど円周長も大きくなります。外輪の軌跡は内輪より常に長くなります。
+            </div>
+</div>
+<div class="explanation-card">
+<div class="card-title">
+<i class="fas fa-tachometer-alt"></i>
+<span>回転速度の要件</span>
+</div>
+<div class="card-text">
+                スムーズな旋回には、<strong class="text-white">外輪は速く</strong>、<strong class="text-white">内輪は遅く</strong>回転する必要があります。
+            </div>
+</div>
+<div class="summary-box">
+            この「内輪と外輪の回転差」をどう処理するかが、自動車とカートの旋回メカニズムの根本的な違いになります。
+        </div>
+</div>
+<div class="visual-column">
+<div class="diagram-container">
+<img alt="Kart Top View" class="diagram-image" src="./banana/Create_a_technical_top-down_diagram_illustrating_a-1764329230298.png"/>
+<div class="diagram-overlay">
+<div class="legend-item">
+<div class="dot" style="background-color: #60a5fa;"></div>
+<span>外輪軌跡 (Long)</span>
+</div>
+<div class="legend-item">
+<div class="dot" style="background-color: #94a3b8;"></div>
+<span>内輪軌跡 (Short)</span>
+</div>
+</div>
+</div>
+<p style="color: #94a3b8; font-size: 1.8vh; margin-top: 1vh; text-align: center;">
+<i class="fas fa-info-circle" style="margin-right: 0.5vw;"></i>
+            図：旋回時の左右タイヤの走行距離（L）の違い
+        </p>
+</div>
+</div>
+<div class="footer">
+<p>Chapter 1: Physical Challenges of Cornering</p>
+<p>4 / 20</p>
+</div>
+</div>
+</body>
+</html>

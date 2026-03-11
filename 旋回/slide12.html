@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ジャッキングの4段階プロセス</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Step Cards */
+        .step-card {
+            position: relative;
+            transition: all 0.3s ease;
+            border-top: 4px solid transparent;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        /* Step Colors */
+        .step-1 { border-color: #3b82f6; } /* Blue - Braking */
+        .step-2 { border-color: #8b5cf6; } /* Purple - Steering */
+        .step-3 { border-color: #eab308; } /* Yellow - Twisting */
+        .step-4 { border-color: #ef4444; } /* Red - Lifting */
+
+        /* Flow Arrows */
+        .flow-arrow {
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%);
+            color: #475569;
+            font-size: 1.5rem;
+            z-index: 10;
+        }
+        
+        /* Number Badge */
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #0f172a;
+            border: 2px solid;
+            border-radius: 8px;
+            z-index: 20;
+        }
+        
+        /* Pulse Animation for final step */
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .final-step-glow {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-5 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-30">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-purple-600 text-white rounded uppercase tracking-wider">Mechanism Flow</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Dynamic Sequence</span>
+</div>
+<h1 class="text-3xl font-black tracking-tight text-white">
+                ジャッキングの<span class="text-purple-400">4段階プロセス</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">07</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col p-8 gap-6 overflow-hidden relative z-10">
+<!-- Visual Process Container (Top) -->
+<div class="flex-1 relative rounded-xl border border-slate-700/50 bg-slate-900/50 overflow-hidden group">
+<!-- Main Image -->
+<div class="absolute inset-0 flex items-center justify-center">
+<img alt="Jacking Process Diagram" class="w-full h-full object-contain opacity-90" src="./banana/Create_a_four-panel_sequential_diagram_to_illustra-1764342426902.png"/>
+</div>
+<!-- Overlay Grid (Visual Separation) -->
+<div class="absolute inset-0 flex">
+<div class="flex-1 border-r border-slate-700/30 hover:bg-blue-500/5 transition-colors duration-300 relative group/panel">
+<div class="absolute bottom-2 left-2 opacity-0 group-hover/panel:opacity-100 transition-opacity text-[10px] text-blue-300 font-mono bg-slate-900/80 px-2 py-1 rounded">PHASE 01: BRAKING</div>
+</div>
+<div class="flex-1 border-r border-slate-700/30 hover:bg-purple-500/5 transition-colors duration-300 relative group/panel">
+<div class="absolute bottom-2 left-2 opacity-0 group-hover/panel:opacity-100 transition-opacity text-[10px] text-purple-300 font-mono bg-slate-900/80 px-2 py-1 rounded">PHASE 02: STEERING</div>
+</div>
+<div class="flex-1 border-r border-slate-700/30 hover:bg-yellow-500/5 transition-colors duration-300 relative group/panel">
+<div class="absolute bottom-2 left-2 opacity-0 group-hover/panel:opacity-100 transition-opacity text-[10px] text-yellow-300 font-mono bg-slate-900/80 px-2 py-1 rounded">PHASE 03: TORSION</div>
+</div>
+<div class="flex-1 hover:bg-red-500/5 transition-colors duration-300 relative group/panel">
+<div class="absolute bottom-2 left-2 opacity-0 group-hover/panel:opacity-100 transition-opacity text-[10px] text-red-300 font-mono bg-slate-900/80 px-2 py-1 rounded">PHASE 04: LIFT OFF</div>
+</div>
+</div>
+</div>
+<!-- Steps Container (Bottom) -->
+<div class="h-[280px] grid grid-cols-4 gap-4 pt-4">
+<!-- Step 1 -->
+<div class="glass-panel rounded-xl p-5 step-card step-1 flex flex-col relative">
+<div class="step-number border-blue-500 text-blue-500">01</div>
+<i class="fa-solid fa-chevron-right flow-arrow"></i>
+<div class="mt-6 mb-2 text-blue-400 text-xs font-bold tracking-wider uppercase">PREPARATION</div>
+<h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+<i class="fa-solid fa-shoe-prints text-blue-500"></i> 強いブレーキ
+                </h3>
+<p class="text-slate-400 text-sm leading-relaxed flex-1">
+                    コーナー手前で強く減速し、<span class="text-white font-bold">前荷重</span>（フロントタイヤに重さを乗せる）を作る。
+                </p>
+<div class="mt-3 pt-3 border-t border-slate-700/50">
+<div class="flex items-center justify-between text-xs text-slate-500">
+<span>Load Transfer</span>
+<span class="text-blue-400 font-mono">Front ↑ Rear ↓</span>
+</div>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="glass-panel rounded-xl p-5 step-card step-2 flex flex-col relative">
+<div class="step-number border-purple-500 text-purple-500">02</div>
+<i class="fa-solid fa-chevron-right flow-arrow"></i>
+<div class="mt-6 mb-2 text-purple-400 text-xs font-bold tracking-wider uppercase">INPUT</div>
+<h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+<i class="fa-solid fa-dharmachakra text-purple-500"></i> ステア入力
+                </h3>
+<p class="text-slate-400 text-sm leading-relaxed flex-1">
+                    前荷重が残っているうちにハンドルを切る。内側フロントが地面に<span class="text-white font-bold">潜り込み</span>、強い反力が発生。
+                </p>
+<div class="mt-3 pt-3 border-t border-slate-700/50">
+<div class="flex items-center justify-between text-xs text-slate-500">
+<span>Jacking Force</span>
+<span class="text-purple-400 font-mono">Generation</span>
+</div>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="glass-panel rounded-xl p-5 step-card step-3 flex flex-col relative">
+<div class="step-number border-yellow-500 text-yellow-500">03</div>
+<i class="fa-solid fa-chevron-right flow-arrow"></i>
+<div class="mt-6 mb-2 text-yellow-400 text-xs font-bold tracking-wider uppercase">TRANSMISSION</div>
+<h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+<i class="fa-solid fa-compress-arrows-alt text-yellow-500"></i> フレームねじれ
+                </h3>
+<p class="text-slate-400 text-sm leading-relaxed flex-1">
+                    フロントで発生した上下力がフレームを伝わり、雑巾を絞るように<span class="text-white font-bold">対角線上にねじれる</span>。
+                </p>
+<div class="mt-3 pt-3 border-t border-slate-700/50">
+<div class="flex items-center justify-between text-xs text-slate-500">
+<span>Chassis Flex</span>
+<span class="text-yellow-400 font-mono">Torsional</span>
+</div>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="glass-panel rounded-xl p-5 step-card step-4 flex flex-col relative final-step-glow">
+<div class="step-number border-red-500 text-red-500 bg-slate-900">04</div>
+<div class="mt-6 mb-2 text-red-400 text-xs font-bold tracking-wider uppercase">RESULT</div>
+<h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+<i class="fa-solid fa-paper-plane text-red-500"></i> インリフト
+                </h3>
+<p class="text-slate-400 text-sm leading-relaxed flex-1">
+                    ねじれの力で内側後輪が<span class="text-white font-bold">スッと浮き上がる</span>。直結の呪縛が解け、旋回が始まる。
+                </p>
+<div class="mt-3 pt-3 border-t border-slate-700/50">
+<div class="flex items-center justify-between text-xs text-slate-500">
+<span>Rear Inner</span>
+<span class="text-red-400 font-mono">LIFT OFF!!</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-3 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500 z-30">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Process Analysis</span>
+</div>
+<div>2025-11-28</div>
+</footer>
+</div>
+</body>
+</html>

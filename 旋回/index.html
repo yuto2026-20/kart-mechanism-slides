@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>レーシングカート旋回メカニズム - プレゼンテーション</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020617; /* スライドの背景色に合わせる */
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        /* iframeを全画面表示 */
+        #slideFrame {
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            display: block;
+        }
+
+        /* ナビゲーションバーのスタイル */
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.8); /* 半透明のダークブルー */
+            backdrop-filter: blur(8px); /* ガラス効果 */
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(59, 130, 246, 0.3); /* 青い枠線 */
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            transition: opacity 0.3s;
+        }
+
+        /* マウスを動かしていない時は薄くするなどの演出用（今回は常時表示） */
+        .navigation:hover {
+            opacity: 1;
+        }
+
+        /* カウンターのスタイル */
+        #slideCounter {
+            color: #94a3b8;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* ボタンのスタイル */
+        .nav-button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .nav-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .nav-button:disabled {
+            background-color: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* キーボード操作のヒント */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: #475569;
+            font-size: 10px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <iframe id="slideFrame" src="slide01.html" title="Presentation Slide"></iframe>
+
+    <div class="navigation">
+        <button id="prevBtn" class="nav-button">
+            <span>←</span> 前へ
+        </button>
+        <span id="slideCounter">1 /20</span>
+        <button id="nextBtn" class="nav-button">
+            次へ <span>→</span>
+        </button>
+    </div>
+
+    <div class="keyboard-hint">Keyboard: ← / →</div>
+
+    <script>
+        // ▼ スライドの総数を設定してください
+        const TOTAL_SLIDES = 20; 
+        
+        let currentSlide = 1;
+        
+        const frame = document.getElementById('slideFrame');
+        const counter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // スライドを更新する関数
+        function updateFrame(index) {
+            if (index < 1 || index > TOTAL_SLIDES) return;
+
+            // インデックスを "01", "02" ... の2桁形式に変換
+            const slideNumber = String(index).padStart(2, '0');
+            
+            // iframeのソースを切り替え
+            frame.src = `slide${slideNumber}.html`;
+            
+            currentSlide = index;
+            counter.textContent = `${currentSlide} / ${TOTAL_SLIDES}`;
+            
+            updateButtons();
+        }
+
+        // ボタンの状態（有効/無効）を更新
+        function updateButtons() {
+            prevBtn.disabled = (currentSlide === 1);
+            nextBtn.disabled = (currentSlide === TOTAL_SLIDES);
+        }
+
+        // クリックイベント
+        prevBtn.addEventListener('click', () => {
+            updateFrame(currentSlide - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            updateFrame(currentSlide + 1);
+        });
+
+        // キーボード操作（矢印キーで移動）
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                updateFrame(currentSlide + 1);
+            } else if (e.key === 'ArrowLeft') {
+                updateFrame(currentSlide - 1);
+            }
+        });
+
+        // iframeにフォーカスがある場合でもキーボード操作を受け付けるための処理
+        frame.onload = function() {
+            try {
+                // iframe内のキーイベントを親ウィンドウに転送
+                frame.contentWindow.document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                        updateFrame(currentSlide + 1);
+                    } else if (e.key === 'ArrowLeft') {
+                        updateFrame(currentSlide - 1);
+                    }
+                });
+            } catch (err) {
+                // クロスオリジンの場合は無視
+                console.log('Frame styling applied.');
+            }
+        };
+
+        // 初期化
+        updateButtons();
+    </script>
+</body>
+</html>

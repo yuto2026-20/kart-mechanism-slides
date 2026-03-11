@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>導入：なぜカートは特殊に曲がるのか？</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #050f19;
+        /* スクロールバーを完全に消去してフルスクリーン化 */
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+    .slide-container {
+        /* 画面領域を最大限利用 */
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-color: #0a1929;
+        box-sizing: border-box;
+    }
+    /* 背景パターン */
+    .grid-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="100%" height="100%" fill="none"/><path d="M0,0 L40,0 M0,10 L40,10 M0,20 L40,20 M0,30 L40,30 M0,40 L40,40 M0,0 L0,40 M10,0 L10,40 M20,0 L20,40 M30,0 L30,40 M40,0 L40,40" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+        z-index: 0;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .accent-shape {
+        position: absolute;
+        top: -10vh;
+        right: -10vh;
+        width: 50vh;
+        height: 50vh;
+        background-color: rgba(59, 130, 246, 0.03);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    /* ヘッダーエリア */
+    .header {
+        position: relative;
+        z-index: 10;
+        padding: 3vh 4vw 1vh;
+        flex-shrink: 0;
+    }
+    .page-title {
+        color: white;
+        font-size: 4vh; /* タイトル大きく */
+        font-weight: 900;
+        margin: 0;
+        line-height: 1.2;
+        text-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 1vw;
+    }
+    .title-icon {
+        color: #3b82f6;
+        font-size: 3.5vh;
+    }
+
+    /* メインコンテンツエリア */
+    .content-wrapper {
+        display: flex;
+        flex: 1;
+        gap: 4vw; /* カラム間の隙間を広く */
+        padding: 1vh 4vw 3vh;
+        position: relative;
+        z-index: 10;
+        overflow: hidden;
+        align-items: center; 
+    }
+
+    /* 左カラム：テキストコンテンツ */
+    .text-column {
+        flex: 0 0 45%; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3.5vh; /* カード間の間隔を広く */
+        height: 100%;
+    }
+
+    /* 解説カード（箇条書きをカード化） */
+    .explanation-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(59, 130, 246, 0.1);
+        border-left: 6px solid #3b82f6; 
+        border-radius: 8px;
+        padding: 2.5vh 2vw; /* 内側の余白を広く */
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1vw;
+        margin-bottom: 1vh;
+    }
+    .card-icon {
+        width: 3.5vh;
+        height: 3.5vh;
+        background-color: rgba(59, 130, 246, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #60a5fa;
+        font-size: 1.8vh;
+        flex-shrink: 0;
+    }
+    .card-title {
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 2.6vh; /* 見出し文字を大きく */
+    }
+    .card-text {
+        font-size: 2.1vh; /* 本文文字を大きく */
+        line-height: 1.6;
+        color: #94a3b8;
+        padding-left: 0.5vw;
+    }
+
+    /* 右カラム：ビジュアル図解 */
+    .visual-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        position: relative;
+    }
+    .diagram-container {
+        width: 100%;
+        height: 100%;
+        max-height: 80vh; 
+        background: #1e293b;
+        border: 2px solid rgba(59, 130, 246, 0.3);
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .diagram-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* 全体を表示 */
+        padding: 2vh; /* 少し余白を持たせる */
+    }
+    .diagram-caption {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(15, 23, 42, 0.9);
+        padding: 1.5vh;
+        text-align: center;
+        border-top: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .diagram-caption p {
+        margin: 0;
+        font-size: 1.8vh; /* キャプションも読みやすく */
+        color: #94a3b8;
+        font-weight: bold;
+    }
+
+    /* フッター */
+    .footer {
+        height: 5vh;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+        padding: 0 4vw;
+        color: #64748b;
+        font-size: 1.8vh;
+        flex-shrink: 0;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="bg-grid"></div>
+<div class="accent-shape"></div>
+<div class="header">
+<h1 class="page-title">
+<i class="fas fa-question-circle title-icon"></i>
+            導入：なぜカートは特殊に曲がるのか？
+        </h1>
+</div>
+<div class="content-wrapper">
+<div class="text-column">
+<div class="explanation-card">
+<div class="card-header">
+<div class="card-icon"><i class="fas fa-exclamation"></i></div>
+<h3 class="card-title">非常識な構造</h3>
+</div>
+<div class="card-text">
+<p>カートには自動車に不可欠な「サスペンション」も「デファレンシャル・ギア」もありません。本来なら曲がれないはずの構造です。</p>
+</div>
+</div>
+<div class="explanation-card">
+<div class="card-header">
+<div class="card-icon"><i class="fas fa-key"></i></div>
+<h3 class="card-title">旋回のキーメカニズム</h3>
+</div>
+<div class="card-text">
+<p>内輪差の問題を解消するために、カートは物理的に「内側の後輪を地面から浮かせて」曲がるという特殊な手法をとります。</p>
+</div>
+</div>
+<div class="explanation-card">
+<div class="card-header">
+<div class="card-icon"><i class="fas fa-road"></i></div>
+<h3 class="card-title">学習のロードマップ</h3>
+</div>
+<div class="card-text">
+<p>本講義では、「物理的課題」→「構造の違い」→「解決技術」→「実践走行」の順で、このメカニズムを解き明かします。</p>
+</div>
+</div>
+</div>
+<div class="visual-column">
+<div class="diagram-container">
+<img alt="Kart Top View" class="diagram-image" src="./banana/Create_a_technical_comparison_diagram_showing_two_-1764329238532.png"/>
+<div class="diagram-caption">
+<p>図1：レーシングカートと一般乗用車の構造的差異</p>
+</div>
+</div>
+</div>
+</div>
+<div class="footer">
+<p>Introduction</p>
+<p>3 / 20</p>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>内輪差の数式と直感 - レーシングカートの旋回メカニズム完全解説</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #050f19;
+        /* スクロールバーを完全に消去 */
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+    .slide-container {
+        /* 画面領域を最大限利用 */
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-color: #0a1929;
+        box-sizing: border-box;
+    }
+    /* 背景パターン */
+    .grid-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="100%" height="100%" fill="none"/><path d="M0,0 L40,0 M0,10 L40,10 M0,20 L40,20 M0,30 L40,30 M0,40 L40,40 M0,0 L0,40 M10,0 L10,40 M20,0 L20,40 M30,0 L30,40 M40,0 L40,40" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+        z-index: 0;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    
+    /* ヘッダーエリア */
+    .header {
+        position: relative;
+        z-index: 10;
+        /* 高さに応じた余白設定 */
+        padding: 4vh 4vw 2vh;
+        flex-shrink: 0;
+    }
+    .title {
+        color: white;
+        /* 画面高さの4%のフォントサイズ */
+        font-size: 4vh; 
+        font-weight: 900;
+        margin-bottom: 1vh;
+        text-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        line-height: 1.1;
+    }
+    .subtitle {
+        color: #66b2ff;
+        font-size: 2.2vh;
+        font-weight: 700;
+        opacity: 0.9;
+    }
+
+    /* メインコンテンツエリア */
+    .content {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex: 1;
+        padding: 0 4vw 4vh; /* 下に少し余裕を持たせる */
+        gap: 3vw;
+        overflow: hidden;
+        align-items: center; /* 上下中央揃え */
+    }
+
+    /* 左カラム：数式と解説 */
+    .formula-section {
+        width: 38%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+    }
+    .formula-box {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 2.5vh 2vw;
+        margin-bottom: 2.5vh;
+        border-left: 6px solid #1976d2;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(5px);
+        transition: transform 0.3s ease;
+    }
+    .formula-title {
+        color: #66b2ff;
+        font-size: 2.2vh;
+        font-weight: 700;
+        margin-bottom: 1.5vh;
+        display: flex;
+        align-items: center;
+    }
+    .formula-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.5vh;
+        height: 3.5vh;
+        background-color: rgba(25, 118, 210, 0.2);
+        border-radius: 50%;
+        margin-right: 0.8vw;
+        color: #66b2ff;
+        flex-shrink: 0;
+        font-size: 1.8vh;
+    }
+    .formula-content {
+        background-color: rgba(0, 0, 0, 0.3);
+        padding: 1.5vh;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 1.2vh;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .formula {
+        color: white;
+        font-size: 3.2vh; /* 数式を大きく強調 */
+        font-family: 'Times New Roman', serif;
+        margin: 0;
+        line-height: 1.3;
+    }
+    .formula-explanation {
+        color: #cbd5e1;
+        font-size: 1.8vh;
+        line-height: 1.6;
+    }
+
+    /* 下部のインサイトボックス */
+    .insight-box {
+        background-color: rgba(25, 118, 210, 0.1);
+        border: 1px solid rgba(25, 118, 210, 0.3);
+        border-radius: 10px;
+        padding: 2vh 2vw;
+        margin-top: 1vh;
+    }
+    .insight-title {
+        color: #93c5fd;
+        font-size: 2vh;
+        font-weight: 700;
+        margin-bottom: 1vh;
+        display: flex;
+        align-items: center;
+    }
+    .insight-text {
+        color: #e2e8f0;
+        font-size: 1.9vh;
+        line-height: 1.6;
+    }
+    .insight-text strong {
+        color: #ffffff;
+        text-decoration: underline;
+        text-decoration-color: #3b82f6;
+        text-underline-offset: 4px;
+    }
+
+    /* 右カラム：ビジュアル */
+    .visualization {
+        width: 62%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .visualization-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* アスペクト比を維持して最大化 */
+        max-height: 75vh;
+        border-radius: 12px;
+        filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6));
+    }
+
+    /* ロゴ */
+    .logo {
+        position: absolute;
+        bottom: 3vh;
+        right: 3vw;
+        z-index: 20;
+        opacity: 0.8;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="grid-overlay"></div>
+<div class="header">
+<h1 class="title">内輪差の数式と直感</h1>
+<h2 class="subtitle">半径と円周の関係から理解する内・外輪の距離差</h2>
+</div>
+<div class="content">
+<div class="formula-section">
+<div class="formula-box">
+<div class="formula-title">
+<span class="formula-icon"><i class="fas fa-calculator"></i></span>
+<span>弧長の基本公式</span>
+</div>
+<div class="formula-content">
+<p class="formula">L = r × θ</p>
+</div>
+<div class="formula-explanation">
+<p>弧長(L)は、半径(r)と角度(θ)の積で決まります。<br/>同じ角度でも、半径が大きいほど距離は長くなります。</p>
+</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">
+<span class="formula-icon"><i class="fas fa-circle"></i></span>
+<span>円周距離の関係式</span>
+</div>
+<div class="formula-content">
+<p class="formula">L<sub>out</sub> = 2π(R + T/2)</p>
+<p class="formula" style="margin-top: 1vh;">L<sub>in</sub> = 2π(R − T/2)</p>
+<p class="formula" style="margin-top: 1.5vh; color: #60a5fa; font-weight: bold;">∴ L<sub>out</sub> &gt; L<sub>in</sub></p>
+</div>
+<div class="formula-explanation">
+<p>R: 旋回半径, T: トレッド幅<br/>外輪は内輪よりも常に外側を通るため、物理的に長い距離を走ることになります。</p>
+</div>
+</div>
+<div class="insight-box">
+<div class="insight-title">
+<span class="formula-icon"><i class="fas fa-lightbulb"></i></span>
+<span>物理的な意味</span>
+</div>
+<div class="insight-text">
+<p>同じ時間で異なる距離を進むには、<strong>外輪は内輪より速く回転する必要がある</strong>ということです。これが「デファレンシャル機構」の存在理由です。</p>
+</div>
+</div>
+</div>
+<div class="visualization">
+<img alt="内輪差の数式と視覚化" class="visualization-image" src="./banana/スクリーンショット 2025-11-29 221153.png"/>
+</div>
+</div>
+<div class="logo">
+<svg fill="none" height="40" viewbox="0 0 120 40" width="120" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#0a1929" fillopacity="0.7" height="40" rx="4" width="120"></rect>
+<text fill="white" font-family="Noto Sans JP" font-size="14" text-anchor="middle" x="60" y="24">技術資料</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

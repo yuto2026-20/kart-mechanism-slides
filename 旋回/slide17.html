@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>成功パターン：遅いターンイン</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Split Screen Divider */
+        .split-divider {
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            bottom: 10%;
+            width: 2px;
+            background: #334155;
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+        .split-divider::before {
+            content: '→';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #10b981;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-family: 'Teko', sans-serif;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+        }
+        .badge-input {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+        }
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        /* Card Styles */
+        .analysis-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-5 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-30">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-green-900 text-green-100 rounded uppercase tracking-wider">Solution</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Driving Technique</span>
+</div>
+<h1 class="text-3xl font-black tracking-tight text-white">
+                    成功パターン：<span class="text-green-400">遅いターンイン</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">12</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 relative flex overflow-hidden">
+<!-- Center Divider -->
+<div class="split-divider"></div>
+<!-- Left Side: Approach & Input -->
+<div class="flex-1 p-8 pr-12 flex flex-col relative border-r border-slate-800/50 bg-slate-900/20">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="status-badge badge-input mb-2">
+<i class="fa-solid fa-gamepad"></i> INPUT / ACTION
+                        </div>
+<h2 class="text-xl font-bold text-blue-300">鋭角なアプローチ</h2>
+</div>
+</div>
+<!-- Diagram Container (Left focus) -->
+<div class="relative flex-1 rounded-lg border border-blue-500/30 bg-slate-900/50 overflow-hidden mb-4 group">
+<div class="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<!-- Showing left part of image -->
+<div class="w-full h-full flex items-center justify-center overflow-hidden relative">
+<img alt="Late Turn-in Diagram Approach" class="w-[150%] max-w-none object-cover object-left h-full opacity-90" src="./banana/In_the_provided_image_illustrate_a_racing_circuit-1764570724632.png"/>
+<!-- Marker Overlay -->
+<div class="absolute top-1/4 left-1/4 bg-blue-600/80 text-white text-xs font-bold px-2 py-1 rounded shadow-lg border border-white/20">
+                        B: ブレーキング
+                    </div>
+</div>
+</div>
+<!-- Analysis Content -->
+<div class="analysis-card border-l-4 border-blue-500">
+<h3 class="font-bold text-blue-200 mb-3 text-lg flex items-center gap-2">
+<i class="fa-solid fa-angles-right text-blue-500"></i>
+                        操作のポイント
+                    </h3>
+<ul class="text-slate-300 text-base leading-relaxed space-y-2">
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-1 text-blue-500 mt-1 text-xs"></i>
+<p><strong>奥までブレーキ：</strong><br/><span class="text-slate-400 text-sm">クリップの奥深くまで我慢して減速し、前荷重を作る。</span></p>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-2 text-blue-500 mt-1 text-xs"></i>
+<p><strong>一瞬で大舵角：</strong><br/><span class="text-slate-400 text-sm">ステアリングを「スパッ」と大きく切り込み、ジャッキングを誘発。</span></p>
+</li>
+</ul>
+</div>
+</div>
+<!-- Right Side: Effect & Result -->
+<div class="flex-1 p-8 pl-12 flex flex-col relative bg-slate-950/40">
+<!-- Top Status -->
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="status-badge badge-success mb-2">
+<i class="fa-solid fa-flag-checkered"></i> OUTPUT / RESULT
+                        </div>
+<h2 class="text-xl font-bold text-green-400">インリフト旋回</h2>
+</div>
+</div>
+<!-- Diagram Container (Right focus) -->
+<div class="relative flex-1 rounded-lg border border-green-500/30 bg-slate-900/50 overflow-hidden mb-4 group">
+<div class="absolute inset-0 bg-green-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<!-- Showing right part of image -->
+<div class="w-full h-full flex items-center justify-center overflow-hidden relative">
+<img alt="Late Turn-in Diagram Result" class="w-[150%] max-w-none object-cover object-right h-full opacity-90" src="./banana/Create_a_technical_multi-line_graph_for_ideal_kart-1764570730870.png"/>
+<!-- Marker Overlay -->
+<div class="absolute bottom-1/3 right-1/3 bg-green-600/80 text-white text-xs font-bold px-2 py-1 rounded shadow-lg border border-white/20">
+                        Exit: 全開加速
+                        
+                    </div>
+</div>
+</div>
+<!-- Analysis Content -->
+<div class="analysis-card border-l-4 border-green-500">
+<h3 class="font-bold text-green-200 mb-3 text-lg flex items-center gap-2">
+<i class="fa-solid fa-bolt text-green-500"></i>
+                        効果と結果
+                    </h3>
+<ul class="text-slate-300 text-base leading-relaxed space-y-2">
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-green-500 mt-1 text-xs"></i>
+<p><strong>ジャッキング最大化：</strong><br/><span class="text-slate-400 text-sm">前荷重＋大舵角でフレームがねじれ、インリフトが確実に成立。</span></p>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-green-500 mt-1 text-xs"></i>
+<p><strong>向きが“クルッ”：</strong><br/><span class="text-slate-400 text-sm">抵抗なくコンパクトに向きが変わり、早期の全開加速が可能に。</span></p>
+</li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-3 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500 z-30">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Late Turn-in Technique</span>
+</div>
+<div>2025-11-29</div>
+</footer>
+</div>
+</body>
+</html>

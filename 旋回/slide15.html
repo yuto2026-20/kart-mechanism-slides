@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>アッカーマン・ジャントーの定理（幾何学）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Math Card */
+        .math-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border-left: 4px solid #3b82f6;
+            position: relative;
+            overflow: hidden;
+        }
+        .math-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1));
+            transform: skewX(-20deg);
+        }
+
+        /* Technical Markers */
+        .tech-marker {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+        .tech-marker-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #3b82f6;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+        }
+        .tech-marker-line {
+            height: 1px;
+            width: 40px;
+            background-color: #3b82f6;
+        }
+        .tech-marker-text {
+            background-color: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #bfdbfe;
+            padding: 0.25rem 0.75rem;
+            font-family: 'Teko', sans-serif;
+            font-size: 1rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        /* Arc Animation */
+        @keyframes draw-arc {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+        .arc-path {
+            stroke-dasharray: 1000;
+            animation: draw-arc 3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-6 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-20">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-blue-600 text-white rounded uppercase tracking-wider">Geometry</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Steering Physics</span>
+</div>
+<h1 class="text-4xl font-black tracking-tight text-white">
+                    アッカーマン・ジャントーの定理
+                </h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">10</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex p-12 gap-10 overflow-hidden z-10">
+<!-- Left Column: Illustration & Geometry -->
+<div class="flex-[3] relative group h-full">
+<div class="absolute inset-0 border border-slate-700/50 rounded-xl bg-slate-900/50 overflow-hidden flex items-center justify-center relative">
+<!-- Generated Image -->
+<img alt="Ackermann Steering Geometry Diagram" class="w-full h-full object-contain opacity-80 transform scale-105" src="./banana/Create_a_technical_diagram_showing_the_Ackermann_s-1764342457355.png"/>
+<!-- Overlay SVG for Arcs (simulated visualization) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" style="opacity: 0.6;">
+<!-- Outer Arc (simulated) -->
+<path d="M 1100 600 Q 640 100 100 600" fill="none" stroke="#3b82f6" stroke-dasharray="8,4" stroke-width="2"></path>
+<!-- Inner Arc (simulated) -->
+<path d="M 1000 650 Q 640 250 200 650" fill="none" stroke="#ef4444" stroke-dasharray="8,4" stroke-width="2"></path>
+</svg>
+<!-- Technical Markers -->
+<div class="tech-marker" style="top: 20%; right: 20%;">
+<div class="tech-marker-text">Turning Center (旋回中心)</div>
+<div class="tech-marker-line"></div>
+<div class="tech-marker-dot"></div>
+</div>
+<div class="tech-marker" style="bottom: 30%; left: 15%;">
+<div class="tech-marker-dot" style="border-color: #ef4444; background-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,0.3);"></div>
+<div class="tech-marker-line" style="background-color: #ef4444;"></div>
+<div class="tech-marker-text" style="border-color: #ef4444; color: #fca5a5;">Large Angle (大舵角)</div>
+</div>
+<div class="tech-marker" style="bottom: 40%; right: 15%;">
+<div class="tech-marker-text">Small Angle (小舵角)</div>
+<div class="tech-marker-line"></div>
+<div class="tech-marker-dot"></div>
+</div>
+</div>
+</div>
+<!-- Right Column: Formulas & Explanation -->
+<div class="flex-[2] flex flex-col gap-5 justify-center">
+<!-- Core Problem -->
+<div class="glass-panel p-5 rounded-xl border-t-2 border-slate-600">
+<h3 class="text-lg font-bold text-slate-300 mb-2 flex items-center gap-2 font-teko tracking-wide uppercase">
+<i class="fa-solid fa-compass-drafting text-slate-500"></i> The Geometric Requirement
+                    </h3>
+<p class="text-slate-300 text-sm leading-relaxed">
+                        4つのタイヤは、旋回中心からの距離（半径）がそれぞれ異なる。スムーズに曲がるためには、<span class="text-white font-bold">「内輪を外輪より深く切る」</span>必要がある。
+                    </p>
+</div>
+<!-- Mathematical Formulas -->
+<div class="math-card p-6 rounded-xl shadow-lg">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-blue-400 font-teko text-xl tracking-wider">TURNING RADIUS DIFFERENCE</h3>
+<i class="fa-solid fa-function text-blue-500/30"></i>
+</div>
+<div class="space-y-4 font-teko tracking-wide">
+<!-- Outer Wheel -->
+<div class="flex items-center gap-4">
+<span class="text-slate-400 w-16 text-right text-sm">OUTER</span>
+<div class="flex-1 bg-slate-900/50 p-2 rounded border border-blue-500/30 flex items-center">
+<span class="text-blue-300 text-xl">L<sub>out</sub> = 2π (R + T/2)</span>
+</div>
+</div>
+<!-- Inner Wheel -->
+<div class="flex items-center gap-4">
+<span class="text-slate-400 w-16 text-right text-sm">INNER</span>
+<div class="flex-1 bg-slate-900/50 p-2 rounded border border-red-500/30 flex items-center">
+<span class="text-red-300 text-xl">L<sub>in</sub> = 2π (R − T/2)</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-white/10 text-center">
+<p class="text-white text-sm font-noto">
+<span class="text-red-400 font-bold">R</span> = 旋回半径, <span class="text-blue-400 font-bold">T</span> = トレッド
+                        </p>
+</div>
+</div>
+<!-- Kart Application -->
+<div class="glass-panel p-5 rounded-xl border-l-4 border-green-500">
+<h3 class="text-lg font-bold text-green-400 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-check-circle"></i>
+                        カートの解決策
+                    </h3>
+<ul class="space-y-3">
+<li class="flex items-start gap-3">
+<div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></div>
+<p class="text-slate-300 text-sm leading-relaxed">
+                                ステアリング機構（ナックルアーム角度）により、ハンドルを切るだけで自動的に<span class="text-white font-bold bg-green-500/20 px-1 rounded">内輪切れ角 ＞ 外輪切れ角</span>となる設定（アッカーマン）になっている。
+                            </p>
+</li>
+<li class="flex items-start gap-3">
+<div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></div>
+<p class="text-slate-300 text-sm leading-relaxed">
+                                これにより、3点接地状態になった際の前輪の抵抗を最小限にし、スムーズな回頭を実現する。
+                            </p>
+</li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-4 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Ackermann Geometry</span>
+</div>
+<div class="flex gap-2">
+<span>2025-11-28</span>
+</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AGENDA - レーシングカートの旋回メカニズム</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #050f19;
+        /* スクロールバーを完全に消去してフルスクリーン化 */
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+    .slide-container {
+        /* 画面領域を最大限利用 */
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-color: #0a1929;
+        box-sizing: border-box;
+    }
+    /* 背景パターン */
+    .grid-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="100%" height="100%" fill="none"/><path d="M0,0 L40,0 M0,10 L40,10 M0,20 L40,20 M0,30 L40,30 M0,40 L40,40 M0,0 L0,40 M10,0 L10,40 M20,0 L20,40 M30,0 L30,40 M40,0 L40,40" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+        z-index: 0;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .accent-circle {
+        position: absolute;
+        right: -15vh;
+        top: -15vh;
+        width: 60vh;
+        height: 60vh;
+        background-color: rgba(59, 130, 246, 0.04);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    .accent-line {
+        position: absolute;
+        left: 0;
+        top: 15vh;
+        width: 0.8vw;
+        height: 12vh;
+        background-color: #3b82f6;
+        z-index: 10;
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    }
+
+    /* ヘッダーエリア */
+    .header {
+        position: relative;
+        z-index: 10;
+        padding: 4vh 5vw 1vh; /* 余白調整 */
+        flex-shrink: 0;
+    }
+    .page-title {
+        font-size: 5vh; /* タイトル大きく */
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 0.5vh;
+        line-height: 1;
+        letter-spacing: 0.05em;
+        text-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    }
+    .page-subtitle {
+        font-size: 2.2vh; /* サブタイトル大きく */
+        color: #94a3b8;
+        font-weight: 400;
+    }
+
+    /* メインコンテンツエリア（グリッド） */
+    .content-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1vh 5vw 4vh;
+        position: relative;
+        z-index: 10;
+    }
+    .agenda-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr); /* 3行均等配置 */
+        gap: 2.5vh 3vw; /* 行間・列間を広めに */
+        width: 100%;
+        height: 100%;
+    }
+
+    /* アジェンダ項目カード */
+    .agenda-item {
+        background-color: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 12px;
+        padding: 0 2vw; /* 上下のパディングはflexで調整するため左右のみ指定 */
+        display: flex;
+        align-items: center;
+        gap: 1.5vw;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    /* 番号デザイン */
+    .agenda-number {
+        font-size: 4vh; /* 番号大きく */
+        font-weight: 900;
+        color: #3b82f6;
+        opacity: 0.4;
+        font-family: 'Arial', sans-serif;
+        min-width: 3vw;
+    }
+    /* アイコンボックス */
+    .agenda-icon-box {
+        width: 6vh;
+        height: 6vh;
+        background-color: rgba(59, 130, 246, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    .agenda-icon {
+        font-size: 3vh;
+        color: #60a5fa;
+    }
+    /* テキストエリア */
+    .agenda-text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .agenda-text h3 {
+        margin: 0 0 0.5vh 0;
+        font-size: 2.4vh; /* 見出し文字サイズ */
+        font-weight: 700;
+        color: #e2e8f0;
+    }
+    .agenda-text p {
+        margin: 0;
+        font-size: 1.8vh; /* 本文文字サイズ */
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+
+    /* フッター */
+    .footer {
+        height: 6vh;
+        display: flex;
+        align-items: center;
+        padding: 0 5vw;
+        color: #64748b;
+        font-size: 1.6vh;
+        gap: 1.5vw;
+        flex-shrink: 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .progress-bar-bg {
+        width: 15vw;
+        height: 0.6vh;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 0.3vh;
+    }
+    .progress-bar-fill {
+        width: 10%; 
+        height: 100%;
+        background-color: #3b82f6;
+        border-radius: 0.3vh;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="grid-overlay"></div>
+<div class="accent-circle"></div>
+<div class="accent-line"></div>
+<div class="header">
+<h1 class="page-title">AGENDA</h1>
+<p class="page-subtitle">本講義の全体構成：物理理論から実践テクニックまで</p>
+</div>
+<div class="content-wrapper">
+<div class="agenda-grid">
+<div class="agenda-item">
+<div class="agenda-number">01</div>
+<div class="agenda-icon-box">
+<i class="fas fa-sync-alt agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>旋回の物理的課題</h3>
+<p>内輪差のパラドックスと、曲がることの幾何学的な難しさについて。</p>
+</div>
+</div>
+<div class="agenda-item">
+<div class="agenda-number">02</div>
+<div class="agenda-icon-box">
+<i class="fas fa-car-side agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>自動車の解決策：デフ</h3>
+<p>デファレンシャル・ギアがいかにして回転差を吸収し、スムーズな旋回を実現するか。</p>
+</div>
+</div>
+<div class="agenda-item">
+<div class="agenda-number">03</div>
+<div class="agenda-icon-box">
+<i class="fas fa-link agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>カートの構造：ソリッドアクスル</h3>
+<p>デフを持たない「左右直結」構造がもたらす物理的な制約と直進志向。</p>
+</div>
+</div>
+<div class="agenda-item">
+<div class="agenda-number">04</div>
+<div class="agenda-icon-box">
+<i class="fas fa-magic agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>ジャッキング・エフェクト</h3>
+<p>キャスター角とフレームのねじれを利用して「3点走行」を実現するメカニズム。</p>
+</div>
+</div>
+<div class="agenda-item">
+<div class="agenda-number">05</div>
+<div class="agenda-icon-box">
+<i class="fas fa-ruler-combined agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>アッカーマン・ジャントーの定理</h3>
+<p>旋回幾何学の詳細と、それがカートのセッティングにどう影響するか。</p>
+</div>
+</div>
+<div class="agenda-item">
+<div class="agenda-number">06</div>
+<div class="agenda-icon-box">
+<i class="fas fa-flag-checkered agenda-icon"></i>
+</div>
+<div class="agenda-text">
+<h3>実践テクニックとまとめ</h3>
+<p>「早いターンイン」の失敗原因と、理想的なコーナリングプロセスの習得。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="footer">
+<span>Introduction</span>
+<div class="progress-bar-bg">
+<div class="progress-bar-fill"></div>
+</div>
+<span>2 / 20</span>
+</div>
+</div>
+</body>
+</html>

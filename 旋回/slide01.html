@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>レーシングカートの旋回メカニズム完全解説</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #0f172a;
+        color: white;
+        /* スクロールバーを完全に消去してフルスクリーン化 */
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+    }
+    .slide-container {
+        /* 画面領域を最大限利用 */
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+        background-color: #0f172a;
+    }
+    
+    /* 背景画像エリア */
+    .bg-image-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 65%; /* 画面の右側65%を占める */
+        height: 100%;
+        z-index: 0;
+    }
+    .bg-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+    }
+
+    /* 左側の斜め背景シェイプ */
+    .overlay-shape {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #0f172a;
+        /* 斜めのカットライン */
+        clip-path: polygon(0 0, 55% 0, 45% 100%, 0% 100%);
+        z-index: 1;
+    }
+
+    /* 青いアクセントライン */
+    .accent-shape {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #3b82f6;
+        /* 背景シェイプの境界に沿う細いライン */
+        clip-path: polygon(55% 0, 56% 0, 46% 100%, 45% 100%);
+        z-index: 2;
+    }
+
+    /* コンテンツエリア */
+    .content-wrapper {
+        position: relative;
+        z-index: 10;
+        width: 60%; /* テキストエリアの幅 */
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-left: 6vw; /* 左側の余白 */
+    }
+
+    /* 装飾バー */
+    .title-bar {
+        width: 8vw;
+        height: 1vh;
+        background-color: #3b82f6;
+        margin-bottom: 4vh;
+    }
+
+    /* タイトル設定 */
+    h1 {
+        font-size: 8vh; /* 画面高さに基づき大きく */
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 2vh;
+        letter-spacing: -0.02em;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    /* サブタイトル設定 */
+    .subtitle {
+        font-size: 3.5vh; /* 大きく */
+        font-weight: 700;
+        color: #93c5fd;
+        margin-top: 3vh;
+        margin-bottom: 6vh;
+        line-height: 1.5;
+        border-left: 0.6vw solid #3b82f6;
+        padding-left: 1.5vw;
+    }
+
+    /* タグエリア */
+    .tag-container {
+        display: flex;
+        gap: 1.5vw;
+    }
+    .tag {
+        background-color: rgba(59, 130, 246, 0.15);
+        border: 1px solid #3b82f6;
+        padding: 1.5vh 2vw;
+        border-radius: 4px;
+        font-size: 1.8vh; /* タグ文字サイズ */
+        font-weight: bold;
+        color: #bfdbfe;
+        display: flex;
+        align-items: center;
+        gap: 0.8vw;
+        backdrop-filter: blur(4px);
+    }
+
+    /* 背景装飾 */
+    .grid-overlay {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm1 1h38v38H1V1z' fill='%23ffffff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        z-index: 3;
+        pointer-events: none;
+    }
+    .decoration-circle {
+        position: absolute;
+        width: 40vh; /* 円のサイズも画面比率に */
+        height: 40vh;
+        border: 2px dashed rgba(59, 130, 246, 0.2);
+        border-radius: 50%;
+        top: -5vh;
+        left: -5vh;
+        z-index: 2;
+        animation: spin 60s linear infinite;
+    }
+    @keyframes spin {
+        100% { transform: rotate(360deg); }
+    }
+
+    /* フッター情報 */
+    .footer-info {
+        position: absolute;
+        bottom: 4vh;
+        left: 6vw;
+        z-index: 10;
+        color: #64748b;
+        font-weight: bold;
+        letter-spacing: 1px;
+        font-size: 1.6vh;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="bg-image-container">
+<img alt="Kart Top View" class="bg-image" src="./banana/Create_a_professional_technical_illustration_of_a_-1764327835280.png"/>
+</div>
+<div class="overlay-shape">
+<div class="grid-overlay"></div>
+<div class="decoration-circle"></div>
+</div>
+<div class="accent-shape"></div>
+<div class="content-wrapper">
+<div class="title-bar"></div>
+<h1>
+<p>レーシングカートの</p>
+<p style="color: #60a5fa;">旋回メカニズム</p>
+<p>完全解説</p>
+</h1>
+<div class="subtitle">
+<p>デフなしでも鋭く曲がる</p>
+<p>“物理”と“技術”の秘密</p>
+</div>
+<div class="tag-container">
+<div class="tag">
+<i class="fas fa-cogs"></i>
+<span>Engineering</span>
+</div>
+<div class="tag">
+<i class="fas fa-flag-checkered"></i>
+<span>Driving Theory</span>
+</div>
+</div>
+</div>
+<div class="footer-info">
+<p>Genspark AI Slides | 2025</p>
+</div>
+</div>
+</body>
+</html>

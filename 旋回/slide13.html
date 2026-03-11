@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>3点走行理論（トライポッド）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    /* 基本設定 */
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #020617;
+        color: white;
+        overflow: hidden; /* スクロール禁止 */
+        width: 100%;
+        height: 100%;
+    }
+
+    /* 全画面コンテナ */
+    .slide-container {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-image: 
+            linear-gradient(#1e293b 1px, transparent 1px),
+            linear-gradient(90deg, #1e293b 1px, transparent 1px);
+        background-size: 4vh 4vh;
+        box-sizing: border-box;
+    }
+
+    /* ヘッダー */
+    .header {
+        flex-shrink: 0;
+        padding: 2.5vh 4vw 1vh;
+        background: rgba(15, 23, 42, 0.9);
+        border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        z-index: 20;
+    }
+    .tag-badge {
+        font-size: 1.4vh;
+        padding: 0.5vh 0.8vw;
+        background-color: #0891b2; /* cyan-600 */
+        color: white;
+        border-radius: 4px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .header-sub {
+        font-family: 'Teko', sans-serif;
+        font-size: 1.6vh;
+        color: #94a3b8;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+    .page-title {
+        font-size: 4vh;
+        font-weight: 900;
+        margin-top: 0.5vh;
+        line-height: 1.1;
+    }
+    .page-number {
+        font-family: 'Teko', sans-serif;
+        font-size: 6vh;
+        line-height: 1;
+        color: #334155;
+        font-weight: bold;
+    }
+
+    /* メインコンテンツエリア */
+    .content-wrapper {
+        flex: 1;
+        display: flex;
+        padding: 2vh 4vw 2.5vh;
+        gap: 2.5vw;
+        overflow: hidden;
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    /* 左カラム：図解 */
+    .illustration-column {
+        flex: 3;
+        position: relative;
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.5);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .main-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(0.95);
+    }
+
+    /* テクニカルマーカー */
+    .tech-marker {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 0.5vw;
+        z-index: 10;
+    }
+    .marker-dot {
+        width: 1.2vh;
+        height: 1.2vh;
+        background-color: #0ea5e9; /* sky-500 */
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.3);
+    }
+    .marker-line {
+        height: 1px;
+        width: 3vw;
+        background-color: #0ea5e9;
+    }
+    .marker-text {
+        background-color: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(14, 165, 233, 0.5);
+        color: #bae6fd;
+        padding: 0.4vh 0.8vw;
+        font-family: 'Teko', sans-serif;
+        font-size: 1.8vh;
+        border-radius: 4px;
+        white-space: nowrap;
+    }
+
+    /* 赤色マーカー（インリフト） */
+    .marker-red .marker-dot {
+        background-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.3);
+    }
+    .marker-red .marker-line { background-color: #ef4444; }
+    .marker-red .marker-text {
+        border-color: rgba(239, 68, 68, 0.5);
+        color: #fecaca;
+    }
+
+    /* 緑色マーカー（ステアリング） */
+    .marker-green .marker-dot {
+        background-color: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+    }
+    .marker-green .marker-line { background-color: #22c55e; }
+    .marker-green .marker-text {
+        border-color: rgba(34, 197, 94, 0.5);
+        color: #bbf7d0;
+    }
+
+    /* 右カラム：解説 */
+    .text-column {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5vh;
+        min-height: 0;
+    }
+
+    /* 解説カード */
+    .glass-panel {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 10px;
+        padding: 2.2vh 1.5vw;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
+    }
+    .card-title {
+        font-size: 2.6vh;
+        font-weight: bold;
+        margin-bottom: 1.2vh;
+        display: flex;
+        align-items: center;
+        gap: 0.8vw;
+        line-height: 1.1;
+    }
+    .card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5vh;
+    }
+    .list-item {
+        display: flex;
+        align-items: start;
+        gap: 0.8vw;
+    }
+    .bullet {
+        margin-top: 0.9vh;
+        width: 0.8vh;
+        height: 0.8vh;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .list-text {
+        font-size: 2.0vh;
+        line-height: 1.5;
+        color: #cbd5e1;
+    }
+    .highlight-badge {
+        color: white;
+        font-weight: bold;
+        background-color: rgba(168, 85, 247, 0.2); /* purple */
+        padding: 0 0.4em;
+        border-radius: 4px;
+    }
+
+    /* 数式グリッド */
+    .calc-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        margin-bottom: 1.5vh;
+        padding: 1.5vh;
+        background-color: rgba(15, 23, 42, 0.5);
+        border-radius: 8px;
+        border: 1px solid rgba(30, 41, 59, 0.5);
+    }
+    .calc-item {
+        text-align: center;
+    }
+    .calc-value {
+        font-family: 'Teko', sans-serif;
+        font-size: 3.5vh;
+        color: white;
+        font-weight: bold;
+        line-height: 1;
+    }
+    .calc-label {
+        font-size: 1.2vh;
+        text-transform: uppercase;
+        color: #94a3b8;
+    }
+    .calc-operator {
+        font-size: 3vh;
+        color: #06b6d4; /* cyan-500 */
+    }
+
+    /* 効果ボックス */
+    .effect-box {
+        padding: 2vh 1.5vw;
+        background-color: rgba(22, 78, 99, 0.3); /* cyan-900/30 */
+        border: 1px solid rgba(6, 182, 212, 0.3);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 1.5vw;
+        flex-shrink: 0;
+        flex-grow: 0;
+    }
+    .effect-icon {
+        width: 6vh;
+        height: 6vh;
+        border-radius: 50%;
+        background-color: #0891b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.8vh;
+        box-shadow: 0 4px 10px rgba(8, 145, 178, 0.3);
+    }
+    .effect-label {
+        font-size: 1.6vh;
+        color: #67e8f9; /* cyan-300 */
+        font-family: 'Teko', sans-serif;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 0.3vh;
+    }
+    .effect-text {
+        font-size: 2.2vh;
+        font-weight: bold;
+        color: white;
+    }
+
+    /* フッター */
+    .footer {
+        flex-shrink: 0;
+        padding: 0 4vw;
+        height: 5vh;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(30, 41, 59, 0.8);
+        background: rgba(15, 23, 42, 0.9);
+        font-size: 1.6vh;
+        color: #64748b;
+    }
+
+    /* アニメーション */
+    @keyframes pulse-blue {
+        0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .marker-pulse {
+        animation: pulse-blue 2s infinite;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+    <header class="header">
+        <div class="flex flex-col">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="tag-badge">Geometry</span>
+                <span class="header-sub">Cornering Mechanics</span>
+            </div>
+            <h1 class="page-title">
+                3点走行理論 <span class="text-cyan-500 font-teko font-medium text-[3.5vh] ml-2">(TRIPOD THEORY)</span>
+            </h1>
+        </div>
+        <div class="text-right">
+            <div class="page-number">08</div>
+        </div>
+    </header>
+
+    <main class="content-wrapper">
+        <div class="illustration-column group">
+            <img alt="Tripod Cornering Diagram" class="main-image" src="./banana/Create_a_top-down_technical_diagram_of_a_racing_ka-1764342434171.png"/>
+            
+            <div class="tech-marker" style="top: 60%; left: 70%;">
+                <div class="marker-text marker-pulse">Pivot Point (旋回軸)</div>
+                <div class="marker-line"></div>
+                <div class="marker-dot"></div>
+            </div>
+            
+            <div class="tech-marker marker-red" style="top: 40%; right: 20%;">
+                <div class="marker-dot"></div>
+                <div class="marker-line"></div>
+                <div class="marker-text">LIFTED (インリフト)</div>
+            </div>
+            
+            <div class="tech-marker marker-green" style="top: 25%; left: 30%;">
+                <div class="marker-dot"></div>
+                <div class="marker-line"></div>
+                <div class="marker-text">Steering Contact</div>
+            </div>
+        </div>
+
+        <div class="text-column">
+            <div class="glass-panel" style="border-left: 6px solid #06b6d4;">
+                <h3 class="card-title text-cyan-400">
+                    <i class="fa-solid fa-shapes"></i>
+                    接地点の魔法：3点支持
+                </h3>
+                
+                <div class="calc-grid">
+                    <div class="calc-item">
+                        <div class="calc-value">2</div>
+                        <div class="calc-label">Front</div>
+                    </div>
+                    <div class="calc-operator">+</div>
+                    <div class="calc-item">
+                        <div class="calc-value">1</div>
+                        <div class="calc-label">Outer Rear</div>
+                    </div>
+                    <div class="calc-operator">=</div>
+                    <div class="calc-item">
+                        <div class="calc-value text-cyan-400">3</div>
+                        <div class="calc-label text-cyan-300 font-bold">Points</div>
+                    </div>
+                </div>
+                
+                <ul class="card-list">
+                    <li class="list-item">
+                        <div class="bullet bg-cyan-500"></div>
+                        <p class="list-text">
+                            <span class="font-bold text-white">内側の後輪を浮かせる</span>ことで、物理的にデファレンシャルの役割（回転差の許容）を代替する。
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="glass-panel" style="border-left: 6px solid #a855f7;">
+                <h3 class="card-title text-purple-400">
+                    <i class="fa-solid fa-unlock"></i>
+                    直結の拘束解除
+                </h3>
+                <ul class="card-list">
+                    <li class="list-item">
+                        <div class="bullet bg-purple-500"></div>
+                        <p class="list-text">
+                            内輪が浮いた瞬間、左右直結シャフトの「真っ直ぐ行こうとする呪縛」が解ける。
+                        </p>
+                    </li>
+                    <li class="list-item">
+                        <div class="bullet bg-purple-500"></div>
+                        <p class="list-text">
+                            外側の後輪が<span class="highlight-badge">「コンパスの針（軸）」</span>となり、車体は抵抗なくクルッと旋回する。
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="effect-box">
+                <div class="effect-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <p class="effect-label">EFFECT</p>
+                    <p class="effect-text">旋回抵抗が激減し、コーナー脱出速度が向上</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="flex items-center gap-4">
+            <span class="font-teko text-[1.8vh] tracking-wider">GENSPARK RACING LAB</span>
+            <span class="w-px h-[2vh] bg-slate-700"></span>
+            <span>Tripod Theory</span>
+        </div>
+        <div>2025-11-28</div>
+    </footer>
+</div>
+</body>
+</html>

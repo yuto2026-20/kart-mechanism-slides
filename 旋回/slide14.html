@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>フレームのねじれメカニズム</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Technical Markers */
+        .tech-marker {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+        .tech-marker-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #3b82f6;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+        }
+        .tech-marker-line {
+            height: 1px;
+            width: 40px;
+            background-color: #3b82f6;
+        }
+        .tech-marker-text {
+            background-color: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #bfdbfe;
+            padding: 0.25rem 0.75rem;
+            font-family: 'Teko', sans-serif;
+            font-size: 1rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        /* Pulse Animation */
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .marker-pulse {
+            animation: pulse-blue 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-6 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-20">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-blue-600 text-white rounded uppercase tracking-wider">Chassis Flex</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Torsional Rigidity</span>
+</div>
+<h1 class="text-4xl font-black tracking-tight text-white">
+                    フレームの<span class="text-blue-500">ねじれ</span>メカニズム
+                </h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">09</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex p-12 gap-10 overflow-hidden z-10">
+<!-- Left Column: Illustration -->
+<div class="flex-[3] relative group h-full">
+<div class="absolute inset-0 border border-slate-700/50 rounded-xl bg-slate-900/50 overflow-hidden flex items-center justify-center">
+<!-- Generated Image -->
+<img alt="Chassis Torsion Diagram" class="w-full h-full object-contain opacity-90 transform scale-105" src="./banana/Create_a_technical_diagram_showing_the_kart_chassi-1764342441018.png"/>
+<!-- Technical Overlays (Markers) -->
+<!-- Input Force -->
+<div class="tech-marker" style="top: 25%; left: 20%;">
+<div class="tech-marker-text marker-pulse">Front Jacking Input (入力)</div>
+<div class="tech-marker-line"></div>
+<div class="tech-marker-dot"></div>
+</div>
+<!-- Twist Action -->
+<div class="tech-marker" style="top: 50%; left: 50%;">
+<div class="w-12 h-12 rounded-full border-2 border-dashed border-yellow-400/50 flex items-center justify-center animate-spin-slow">
+<i class="fa-solid fa-rotate text-yellow-400 text-xl"></i>
+</div>
+<div class="absolute top-14 left-1/2 transform -translate-x-1/2 bg-slate-900/90 text-yellow-200 px-2 py-0.5 text-xs font-teko border border-yellow-500/30 rounded">TORSION</div>
+</div>
+<!-- Result Lift -->
+<div class="tech-marker" style="bottom: 30%; right: 25%;">
+<div class="bg-slate-900/90 border border-red-500/50 text-red-300 px-3 py-1 rounded font-teko text-lg">Inner Lift (結果)</div>
+<div class="h-px w-8 bg-red-500"></div>
+<div class="w-3 h-3 bg-red-500 rounded-full shadow-[0_0_0_4px_rgba(239,68,68,0.3)]"></div>
+</div>
+</div>
+</div>
+<!-- Right Column: Bullets & Explanation -->
+<div class="flex-[2] flex flex-col gap-6 justify-center">
+<!-- Concept: Design Philosophy -->
+<div class="glass-panel p-6 rounded-xl border-l-4 border-blue-500">
+<h3 class="text-xl font-bold text-blue-400 mb-4 flex items-center gap-3">
+<i class="fa-solid fa-bezier-curve"></i>
+                    設計思想：適度な“しなり”
+                </h3>
+<ul class="space-y-4">
+<li class="flex items-start gap-3">
+<div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></div>
+<p class="text-slate-300 leading-relaxed">
+                        サスペンションがないカートでは、フレーム自体が<span class="text-white font-bold bg-blue-500/20 px-1 rounded">バネとダンパーの役割</span>を果たす。
+                    </p>
+</li>
+<li class="flex items-start gap-3">
+<div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></div>
+<p class="text-slate-300 leading-relaxed">
+                        硬すぎるフレームはねじれず、柔らかすぎるフレームは力が逃げる。このバランスが重要。
+                    </p>
+</li>
+</ul>
+</div>
+<!-- Mechanism: Diagonal Transfer -->
+<div class="glass-panel p-6 rounded-xl border-l-4 border-purple-500">
+<h3 class="text-xl font-bold text-purple-400 mb-4 flex items-center gap-3">
+<i class="fa-solid fa-bolt"></i>
+                    力の伝達メカニズム
+                </h3>
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-4 bg-slate-900/50 p-3 rounded-lg border border-slate-800">
+<div class="text-center min-w-[60px]">
+<i class="fa-solid fa-shirt text-2xl text-slate-600 transform -rotate-45"></i>
+<div class="text-[10px] text-slate-500 mt-1 font-teko">METAPHOR</div>
+</div>
+<div class="flex-1">
+<p class="text-sm text-slate-300">
+<span class="text-purple-300 font-bold">「雑巾絞り」</span>のイメージ。前輪からの入力が対角線上の後輪を持ち上げる力に変換される。
+                        </p>
+</div>
+</div>
+<div class="flex items-center justify-between px-4 text-sm font-teko tracking-widest text-slate-400">
+<span>FRONT INPUT</span>
+<i class="fa-solid fa-arrow-right-long text-slate-600"></i>
+<span>DIAGONAL TWIST</span>
+<i class="fa-solid fa-arrow-right-long text-slate-600"></i>
+<span>REAR LIFT</span>
+</div>
+</div>
+</div>
+<!-- Tip Box -->
+<div class="mt-2 p-4 bg-slate-800/50 border border-slate-700 rounded-lg flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-400 shrink-0">
+<i class="fa-solid fa-temperature-half"></i>
+</div>
+<div>
+<p class="text-xs text-slate-500 font-teko tracking-wider uppercase mb-0.5">FACTOR</p>
+<p class="text-sm text-slate-400">気温や金属疲労で「しなり特性」は変化する。セットアップの鍵。</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-4 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Chassis Dynamics</span>
+</div>
+<div class="flex gap-2">
+<span>2025-11-28</span>
+</div>
+</footer>
+</div>
+</body>
+</html>

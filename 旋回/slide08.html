@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>カートの構造：ソリッドアクスル</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Custom Grid Background */
+        .tech-grid {
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Tech Accents */
+        .accent-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ef4444;
+            transition: all 0.3s ease;
+        }
+        .accent-corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .accent-corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Background Decorative Elements -->
+<div class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-900/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-red-900/10 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Header -->
+<header class="w-full px-12 py-6 flex justify-between items-end border-b border-slate-800 bg-slate-900/80 backdrop-blur z-20">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-red-600 text-white rounded uppercase tracking-wider">Mechanism</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Racing Kart Engineering Vol.1</span>
+</div>
+<h1 class="text-4xl font-black tracking-tight text-white">
+                    カートの構造：<span class="text-blue-500">ソリッドアクスル</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">03</div>
+<div class="text-xs text-slate-500 uppercase tracking-widest">Components</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex p-12 gap-10 overflow-hidden z-10">
+<!-- Left Column: Technical Diagram -->
+<div class="flex-[3] relative group">
+<div class="absolute inset-0 border border-slate-700/50 rounded-lg bg-slate-900/50 overflow-hidden flex items-center justify-center">
+<!-- Generated Image -->
+<img alt="Solid Axle Mechanism" class="w-full h-full object-contain scale-105 opacity-90 mix-blend-lighten transform transition-transform duration-700 group-hover:scale-110" src="./banana/Create_a_technical_cutaway_diagram_of_the_racing_k-1764342380529.png"/>
+<!-- Overlay Labels -->
+<!-- Solid Axle Shaft -->
+<div class="absolute top-[30%] left-[20%] flex flex-col items-center animate-pulse">
+<div class="px-3 py-1 bg-slate-800/90 border border-blue-500/30 rounded text-xs font-mono text-blue-300 shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+                            Solid Axle Shaft
+                        </div>
+<div class="w-[1px] h-16 bg-blue-500/50 mb-2"></div>
+</div>
+<!-- No Differential -->
+<div class="absolute top-[20%] right-[30%] flex items-center gap-2">
+<div class="w-12 h-[1px] bg-red-500/50 rotate-12 origin-right"></div>
+<div class="px-3 py-1 bg-slate-800/90 border border-red-500/30 rounded text-xs font-mono text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                            NO Differential
+                        </div>
+</div>
+<!-- Sprocket / Brake -->
+<div class="absolute bottom-[35%] left-[45%] flex items-center gap-2">
+<div class="px-3 py-1 bg-slate-800/90 border border-slate-500/30 rounded text-xs font-mono text-slate-300">
+                            Sprocket &amp; Hub
+                        </div>
+<div class="w-10 h-[1px] bg-slate-400/50"></div>
+</div>
+<!-- Constraint Formula Overlay -->
+<div class="absolute bottom-6 right-6 bg-slate-950/80 border border-slate-700 px-4 py-2 rounded backdrop-blur">
+<p class="font-mono text-lg text-white">
+<span class="text-blue-400">ω</span><span class="text-xs align-sub text-slate-400">left</span>
+                            = 
+                            <span class="text-blue-400">ω</span><span class="text-xs align-sub text-slate-400">right</span>
+</p>
+</div>
+<!-- Decorative Corners -->
+<div class="absolute top-4 left-4 w-32 h-32 border-t border-l border-slate-600/30 rounded-tl-2xl"></div>
+<div class="absolute bottom-4 right-4 w-32 h-32 border-b border-r border-slate-600/30 rounded-br-2xl"></div>
+</div>
+</div>
+<!-- Right Column: Content Cards -->
+<div class="flex-[2] flex flex-col gap-6 justify-center">
+<!-- Structure Card -->
+<div class="glass-panel p-6 rounded-xl border-l-4 border-blue-500 relative overflow-hidden">
+<div class="accent-corner accent-corner-tl border-blue-500/50"></div>
+<h3 class="text-xl font-bold text-blue-400 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-link"></i> 構造：左右直結
+                    </h3>
+<p class="text-slate-300 leading-relaxed">
+                        カートの後輪は、一本の剛体シャフト（鉄パイプ）で左右が完全に繋がっている。<span class="text-white font-bold border-b border-blue-500/50">デファレンシャル・ギアは存在しない</span>。
+                    </p>
+</div>
+<!-- Condition Card -->
+<div class="glass-panel p-6 rounded-xl border-l-4 border-red-500 relative overflow-hidden">
+<div class="accent-corner accent-corner-br border-red-500/50"></div>
+<h3 class="text-xl font-bold text-red-400 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-lock"></i> 物理的拘束
+                    </h3>
+<div class="flex items-center gap-3 mb-2">
+<span class="text-2xl font-mono font-bold text-white bg-slate-800/50 px-2 rounded">ω<sub class="text-xs">left</sub> = ω<sub class="text-xs">right</sub></span>
+</div>
+<p class="text-slate-300 leading-relaxed">
+                        構造上、左右のタイヤは<span class="text-white font-bold border-b border-red-500/50">常に同じ回転数</span>で回らなければならない。回転差を許容する機構がない。
+                    </p>
+</div>
+<!-- Rigid Note -->
+<div class="mt-2 flex items-center gap-4 p-4 bg-slate-900/50 rounded-lg border border-slate-800">
+<div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
+<i class="fa-solid fa-ban text-lg"></i>
+</div>
+<div>
+<p class="text-xs text-slate-500 font-teko tracking-wider uppercase">ADDITIONAL INFO</p>
+<p class="text-sm font-medium text-slate-200">サスペンションも無く、フレームのしなりがその役割を担う</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-4 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Solid Axle Architecture</span>
+</div>
+<div class="flex gap-2">
+<span>2025-11-28</span>
+</div>
+</footer>
+</div>
+</body>
+</html>

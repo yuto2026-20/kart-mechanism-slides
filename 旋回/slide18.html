@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>理想的なコーナリング・タイムライン</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&amp;family=Teko:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        .font-teko { font-family: 'Teko', sans-serif; }
+        .font-noto { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* Tech Grid Background */
+        .tech-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(#1e293b 1px, transparent 1px),
+                linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 0.75rem;
+        }
+
+        /* Phase Marker */
+        .phase-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px dashed rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Action Card */
+        .action-card {
+            transition: all 0.3s ease;
+            border-top: 4px solid transparent;
+        }
+        .action-card:hover {
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateY(-2px);
+        }
+        .card-brake { border-color: #ef4444; }
+        .card-wait { border-color: #f59e0b; }
+        .card-turn { border-color: #3b82f6; }
+        .card-gas { border-color: #10b981; }
+
+        /* Glowing Text */
+        .glow-text-blue { text-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        .glow-text-red { text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+        .glow-text-green { text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+
+        /* Custom Chart Tooltip Styling not needed for static slide but good for reference */
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-50 overflow-hidden font-noto">
+<div class="w-[1280px] h-[720px] relative flex flex-col tech-grid">
+<!-- Header -->
+<header class="w-full px-12 py-5 flex justify-between items-end border-b border-slate-800 bg-slate-900/90 z-20">
+<div class="flex flex-col">
+<div class="flex items-center gap-3 mb-1">
+<span class="px-2 py-0.5 text-xs font-bold bg-indigo-900 text-indigo-200 border border-indigo-500/30 rounded uppercase tracking-wider">Telemetry Analysis</span>
+<span class="text-slate-400 text-sm uppercase tracking-widest font-teko">Data Visualization</span>
+</div>
+<h1 class="text-3xl font-black tracking-tight text-white">
+                    理想的なコーナリング・<span class="text-indigo-400">タイムライン</span>
+</h1>
+</div>
+<div class="text-right">
+<div class="text-5xl font-teko font-bold text-slate-700 leading-none">13</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col p-8 gap-4 overflow-hidden relative z-10">
+<!-- Chart Container -->
+<div class="flex-[3] relative w-full glass-panel p-4 flex flex-col">
+<div class="flex justify-between items-center mb-2 px-2">
+<h3 class="font-teko text-xl text-slate-400 tracking-wider">INPUT &amp; DYNAMICS LOG</h3>
+<div class="flex gap-6 text-xs font-bold font-mono">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span> BRAKE / LOAD</div>
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span> STEER ANGLE</div>
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500"></span> THROTTLE</div>
+</div>
+</div>
+<div class="relative flex-1 w-full h-full">
+<canvas id="corneringChart"></canvas>
+<!-- Annotations Overlay -->
+<div class="absolute top-[20%] left-[18%] bg-red-900/80 border border-red-500/50 text-red-100 text-xs px-2 py-1 rounded shadow-lg">
+<i class="fa-solid fa-arrow-down"></i> Max Front Load
+                    </div>
+<div class="absolute top-[45%] left-[48%] bg-blue-900/80 border border-blue-500/50 text-blue-100 text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+<i class="fa-solid fa-bolt"></i> SNAP ACTION!
+                    </div>
+<div class="absolute top-[15%] left-[52%] bg-purple-900/80 border border-purple-500/50 text-purple-100 text-sm px-3 py-1 rounded-full shadow-lg font-bold animate-pulse">
+<i class="fa-solid fa-rotate"></i> Inner Lift &amp; Rotation
+                    </div>
+</div>
+</div>
+<!-- Timeline Steps -->
+<div class="flex-[2] grid grid-cols-4 gap-4">
+<!-- Phase 1: Braking -->
+<div class="glass-panel action-card card-brake p-5 flex flex-col relative overflow-hidden">
+<div class="absolute -right-4 -top-4 text-6xl font-teko text-slate-800/50 z-0">01</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-2 text-red-400 font-teko text-xl tracking-wider">
+<i class="fa-solid fa-shoe-prints"></i> B-POINT
+                        </div>
+<h4 class="text-lg font-bold text-white mb-2">強いブレーキ</h4>
+<p class="text-sm text-slate-400 leading-snug">
+                            コーナー手前でガツンとブレーキを踏み、<span class="text-red-300 font-bold">前輪に荷重を移動</span>させる。後輪を浮きやすくする準備。
+                        </p>
+</div>
+<div class="mt-auto pt-3 border-t border-slate-700/50 flex justify-between text-xs font-mono text-slate-500">
+<span>LOAD: FRONT</span>
+<span>STEER: 0%</span>
+</div>
+</div>
+<!-- Phase 2: Wait -->
+<div class="glass-panel action-card card-wait p-5 flex flex-col relative overflow-hidden">
+<div class="absolute -right-4 -top-4 text-6xl font-teko text-slate-800/50 z-0">02</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-2 text-amber-400 font-teko text-xl tracking-wider">
+<i class="fa-solid fa-hourglass-half"></i> PATIENCE
+                        </div>
+<h4 class="text-lg font-bold text-white mb-2">我慢（Wait）</h4>
+<p class="text-sm text-slate-400 leading-snug">
+                            すぐにハンドルを切らない。クリップまで<span class="text-amber-300 font-bold">一瞬の間</span>を作る。前荷重を維持したまま接近。
+                        </p>
+</div>
+<div class="mt-auto pt-3 border-t border-slate-700/50 flex justify-between text-xs font-mono text-slate-500">
+<span>LOAD: KEEP</span>
+<span>STEER: 0%</span>
+</div>
+</div>
+<!-- Phase 3: Turn-in -->
+<div class="glass-panel action-card card-turn p-5 flex flex-col relative overflow-hidden">
+<div class="absolute -right-4 -top-4 text-6xl font-teko text-slate-800/50 z-0">03</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-2 text-blue-400 font-teko text-xl tracking-wider">
+<i class="fa-solid fa-reply"></i> T-POINT
+                        </div>
+<h4 class="text-lg font-bold text-white mb-2">一気に切り込む</h4>
+<p class="text-sm text-slate-400 leading-snug">
+                            ここでステアを<span class="text-blue-300 font-bold">素早く最大舵角まで</span>入れる。ジャッキング発動→インリフト→向きが「クルッ」と変わる。
+                        </p>
+</div>
+<div class="mt-auto pt-3 border-t border-slate-700/50 flex justify-between text-xs font-mono text-slate-500">
+<span>JACKING: MAX</span>
+<span>STEER: 100%</span>
+</div>
+</div>
+<!-- Phase 4: Exit -->
+<div class="glass-panel action-card card-gas p-5 flex flex-col relative overflow-hidden">
+<div class="absolute -right-4 -top-4 text-6xl font-teko text-slate-800/50 z-0">04</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-2 text-green-400 font-teko text-xl tracking-wider">
+<i class="fa-solid fa-rocket"></i> EXIT
+                        </div>
+<h4 class="text-lg font-bold text-white mb-2">脱出・全開</h4>
+<p class="text-sm text-slate-400 leading-snug">
+                            向きが変わったら即座にハンドルを戻しながらアクセル全開。抵抗なく<span class="text-green-300 font-bold">加速体勢</span>へ移行。
+                        </p>
+</div>
+<div class="mt-auto pt-3 border-t border-slate-700/50 flex justify-between text-xs font-mono text-slate-500">
+<span>LOAD: REAR</span>
+<span>GAS: 100%</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="px-12 py-3 flex justify-between items-center border-t border-slate-800 bg-slate-900 text-xs text-slate-500 z-20">
+<div class="flex items-center gap-4">
+<span class="font-teko text-sm tracking-wider">GENSPARK RACING LAB</span>
+<span class="w-px h-3 bg-slate-700"></span>
+<span>Cornering Timeline Analysis</span>
+</div>
+<div>2025-11-29</div>
+</footer>
+<!-- Script for Chart.js -->
+<script>
+            const ctx = document.getElementById('corneringChart').getContext('2d');
+            
+            // Gradient for Brake
+            const gradientBrake = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientBrake.addColorStop(0, 'rgba(239, 68, 68, 0.5)');
+            gradientBrake.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+
+            // Gradient for Steer
+            const gradientSteer = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientSteer.addColorStop(0, 'rgba(59, 130, 246, 0.5)');
+            gradientSteer.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Straight', '', 'B-Point', '', 'Wait', '', 'T-Point', 'Apex', 'Exit', '', 'Straight'],
+                    datasets: [
+                        {
+                            label: 'Brake / Front Load',
+                            data: [0, 0, 90, 85, 60, 40, 20, 0, 0, 0, 0],
+                            borderColor: '#ef4444',
+                            backgroundColor: gradientBrake,
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 0,
+                            order: 2
+                        },
+                        {
+                            label: 'Steering Angle',
+                            data: [0, 0, 0, 0, 0, 5, 95, 60, 30, 10, 0],
+                            borderColor: '#3b82f6',
+                            backgroundColor: gradientSteer,
+                            borderWidth: 3,
+                            tension: 0.1, // Sharp steering input
+                            fill: true,
+                            pointRadius: 0,
+                            order: 1
+                        },
+                        {
+                            label: 'Throttle',
+                            data: [100, 90, 0, 0, 0, 0, 0, 30, 100, 100, 100],
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.2,
+                            fill: false,
+                            pointRadius: 0,
+                            order: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 110,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: { display: false }
+                        },
+                        x: {
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                font: { family: 'Teko', size: 14 },
+                                maxRotation: 0
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        </script>
+</div>
+</body>
+</html>
